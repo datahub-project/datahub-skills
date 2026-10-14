@@ -19,7 +19,7 @@ This skill:
 
 1. classifies freshness, feature skew, replay, backfill, late-event, or stale-lineage incidents;
 2. verifies assets and traces bounded lineage through MCP tools or the DataHub CLI;
-3. routes owners and produces remediation, validation, rollback, and a dry-run writeback payload;
-4. requires explicit human approval before any live mutation.
+3. routes owners and produces remediation, validation, rollback, and a dry-run report envelope;
+4. previews any requested live operation and hands it off only within explicit authorization for the verified target and operation.
 
 If no arguments are provided, ask for the affected asset and the observed incident evidence.

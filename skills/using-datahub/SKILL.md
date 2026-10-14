@@ -6,28 +6,35 @@ description: |
 
 # Using DataHub Skills
 
-You have access to 5 DataHub catalog interaction skills. Use this guide to route the user's request to the correct skill.
+Use this guide to route the user's request to the appropriate DataHub catalog interaction skill.
 
 ---
 
 ## Skill Routing Table
 
-| User Intent                                                                      | Skill       | Command            |
-| -------------------------------------------------------------------------------- | ----------- | ------------------ |
-| **Find or discover entities** (search, browse, filter, list)                     | **Search**  | `/datahub-search`  |
-| **Answer a question** about the catalog ("who owns X?", "how many X?")           | **Search**  | `/datahub-search`  |
-| **Update metadata** (descriptions, tags, glossary terms, ownership, deprecation) | **Enrich**  | `/datahub-enrich`  |
-| **Explore lineage** (upstream, downstream, impact, root cause, dependencies)     | **Lineage** | `/datahub-lineage` |
-| **Data quality** (assertions, incidents, health checks)                          | **Quality** | `/datahub-quality` |
-| **Notifications** (subscribe to assertion failures, incidents)                   | **Quality** | `/datahub-quality` |
-| **Install CLI, authenticate, verify connection**                                 | **Setup**   | `/datahub-setup`   |
-| **Configure default scopes and profiles**                                        | **Setup**   | `/datahub-setup`   |
+| User Intent                                                                                                                         | Skill                    | Command                         |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------------- |
+| **Find or discover entities** (search, browse, filter, list)                                                                        | **Search**               | `/datahub-search`               |
+| **Answer a question** about the catalog ("who owns X?", "how many X?")                                                              | **Search**               | `/datahub-search`               |
+| **Update metadata** (descriptions, tags, glossary terms, ownership, deprecation)                                                    | **Enrich**               | `/datahub-enrich`               |
+| **Explore lineage** (upstream, downstream, impact, root cause, dependencies)                                                        | **Lineage**              | `/datahub-lineage`              |
+| **Investigate an observed ML data incident** (feature skew, replay, failed backfill, late events, freshness or deployment mismatch) | **ML incident response** | `/datahub-ml-incident-response` |
+| **Data quality** (assertions, incidents, health checks)                                                                             | **Quality**              | `/datahub-quality`              |
+| **Notifications** (subscribe to assertion failures, incidents)                                                                      | **Quality**              | `/datahub-quality`              |
+| **Install CLI, authenticate, verify connection**                                                                                    | **Setup**                | `/datahub-setup`                |
+| **Configure default scopes and profiles**                                                                                           | **Setup**                | `/datahub-setup`                |
 
 ---
 
 ## Disambiguation Rules
 
 When the intent is ambiguous, use these rules:
+
+### ML incident response vs. Lineage and Quality
+
+- An observed ML data incident requiring affected assets, owner routing, remediation, validation, and rollback uses **ML incident response** (`/datahub-ml-incident-response`).
+- General dependency or impact questions without incident evidence use **Lineage**.
+- Assertion management and native incident operations use **Quality**. ML incident response may use Search and Lineage reads as supporting evidence, and hand off an authorized write to Quality or Enrich.
 
 ### "Tag" requests
 
@@ -76,7 +83,7 @@ Use the skill name from the YAML frontmatter. If `-C` is not recognized, omit it
 ## Critical Rules
 
 1. **Never guess the skill.** If the intent is genuinely ambiguous, ask the user to clarify.
-2. **One skill per request** unless the user explicitly asks for multiple operations.
+2. **Use one primary skill per request.** ML incident response may compose Search and Lineage reads for its investigation; an authorized metadata or quality write is handed off to the corresponding specialized skill.
 3. **Lineage is for lineage only** — not for general "what is this entity?" questions (that's Search).
 4. **Search handles ad-hoc questions.** "Who owns X?" and "what columns does X have?" are Search questions, not Lineage.
 5. **Enrich handles all metadata writes** — descriptions, tags, glossary terms, ownership, deprecation.

@@ -2,25 +2,33 @@
 
 ## Incident
 
-| Field | Value |
-| --- | --- |
-| Type | `<freshness | desync | replay | partial-backfill | late-event | stale-lineage | unclassified>` |
-| Confidence | `<verified | degraded | incomplete>` |
-| Affected event-time range | `<start to end>` |
-| Source evidence | `<watermark, parity values, event counts, manifest, or job record>` |
+| Field                     | Value                                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------- |
+| Type                      | `<freshness, desync, replay, partial-backfill, late-event, stale-lineage, or unclassified>` |
+| Confidence                | `<verified, degraded, or incomplete>`                                                       |
+| Affected event-time range | `<start to end>`                                                                            |
+| Source evidence           | `<redacted excerpt or protected source reference>`                                          |
+
+**Observed at / timezone:** `<timestamp and timezone>`
+
+**Comparison identity:** `<entity reference, feature version, window, as-of time, and tolerance; or not applicable>`
 
 ## Verified DataHub context
 
-| Asset | URN | Type | Owner | Hop | Evidence |
-| --- | --- | --- | --- | --- | --- |
-| `<asset>` | `<verified URN>` | `<dataset | feature | model | job>` | `<owner or missing>` | `<n>` | `<schema, lineage, or deployment evidence>` |
+| Asset     | URN              | Type                                | Owner                | Hop   | Evidence                                    |
+| --------- | ---------------- | ----------------------------------- | -------------------- | ----- | ------------------------------------------- |
+| `<asset>` | `<verified URN>` | `<dataset, feature, model, or job>` | `<owner or missing>` | `<n>` | `<schema, lineage, or deployment evidence>` |
 
 ## What breaks and why
 
-1. `<asset>` — `<failure mode>`
-2. `<asset>` — `<failure mode>`
+1. `<asset>` - `<failure mode and supporting evidence>`
+2. `<asset>` - `<failure mode and supporting evidence>`
 
 **Incomplete or stale evidence:** `<none, or what must be re-read before a conclusion>`
+
+**Graph coverage:** `<requested direction/depth/entity budget, returned count, caps/truncation, and remaining frontier>`
+
+**Verified serving state:** `<deployment evidence and observation time, or unverified>`
 
 ## Remediation and controlled resume
 
@@ -45,4 +53,4 @@
 }
 ```
 
-No live mutation is permitted until a human approves this exact payload and the post-write verification plan.
+This JSON is a report envelope, not a DataHub or GitHub API request. Do not submit it to a mutation endpoint or rely on `dry_run` to prevent a write. For an authorized live write, preview a separate exact API payload with its verified target, deployment tier, operation, rollback, and post-write checks; use the specialized tools only within that authorization.
