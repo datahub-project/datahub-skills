@@ -24,3 +24,5 @@ jobs:
         with:
           node-version: "20"
       - uses: pre-commit/action@v3.0.1
+      - name: Test offline ML provenance evaluator
+        run: python3 -m unittest discover -s tests -p 'test_ml_leakage.py' -v
