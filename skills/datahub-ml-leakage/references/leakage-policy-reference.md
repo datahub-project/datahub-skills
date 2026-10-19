@@ -41,8 +41,7 @@ opaque — resolve by searching, never by constructing a guess.
 | `POLICY_EMPTY`       | _(none)_   | No forbidden tags exist in the estate — the check is vacuous, not clean |
 | `NO_VIOLATION`       | `approved` | Walk completed, every hop resolved, nothing forbidden reached           |
 
-`POLICY_EMPTY` is deliberately not a verdict. A check with nothing to check for
-should be reported as unusable so someone tags the outcome columns first.
+The evaluator returns `unusable` for `POLICY_EMPTY` when both resolved tag and term sets are empty. A terms-only policy is valid. Malformed snapshots return `blocked` with `INVALID_INPUT`; neither condition authorizes deployment.
 
 ## Why fail-closed
 

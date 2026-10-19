@@ -34,6 +34,8 @@ unresolved or truncated branch is a block — record it here rather than omittin
 
 ## Evidence Path
 
+Use each evaluator finding's `feature` plus its source-field `path`. Source-field hop zero excludes the feature-to-source association. For incomplete or truncated findings, identify the missing evidence or `unexplored` field instead of inventing a violating node. For approvals, omit the forbidden-node and leakage-mechanism fields below; report the resolved roots and traversal summary instead.
+
 | Hop | Node        | Type   | Labels   |
 | --- | ----------- | ------ | -------- |
 | 0   | {node_name} | {type} | {labels} |

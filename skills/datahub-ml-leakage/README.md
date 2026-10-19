@@ -32,3 +32,13 @@ Check whether an ML model's features trace back through DataHub column-level lin
 Use `/datahub-lineage` to explore a graph, `/datahub-enrich` to fix tags, and
 `/datahub-quality` for assertions and incident workflows. This skill answers one
 question: **is this model allowed to ship, given what feeds it?**
+
+## Offline evaluator
+
+After acquiring column-level evidence, normalize it using [the snapshot contract](references/provenance-snapshot.md) and run `scripts/evaluate_provenance.py` with Python 3.9+. The helper evaluates an acquired graph without network calls or catalog writes. Its approval is conditional on complete, accurate acquisition; it does not certify raw catalog data or replace the write-back approval step.
+
+Run its behavioral tests from the repository root:
+
+```bash
+python3 -m unittest discover -s tests -p 'test_ml_leakage.py' -v
+```
