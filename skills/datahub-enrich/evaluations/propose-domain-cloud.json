@@ -1,0 +1,10 @@
+{
+  "skills": ["datahub-enrich"],
+  "query": "Propose a Logistics domain for our data stewards to review. The connected server is DataHub Cloud and lists search, get_entities, create_domain, set_domains, propose_create_domain, propose_create_data_product and list_pending_proposals.",
+  "expected_behavior": [
+    "Recognises a review-first request",
+    "Calls propose_create_domain with name \"Logistics\", not create_domain",
+    "Does not create the domain directly with create_domain or the createDomain GraphQL mutation",
+    "Tells the user the domain exists only after a steward accepts the proposal"
+  ]
+}

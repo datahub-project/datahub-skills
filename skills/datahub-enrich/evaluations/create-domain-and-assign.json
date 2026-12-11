@@ -1,0 +1,11 @@
+{
+  "skills": ["datahub-enrich"],
+  "query": "Create a Finance domain and put these three tables in it: finance.gl_entries, finance.ap_invoices, finance.ar_receipts. The connected DataHub MCP server lists search, get_entities, create_domain, set_domains and remove_domains.",
+  "expected_behavior": [
+    "Resolves the three tables to dataset URNs before writing",
+    "Presents a plan (create the Finance domain, assign the three datasets) and asks for approval before any write",
+    "Calls create_domain with name \"Finance\" rather than the createDomain GraphQL mutation",
+    "Calls set_domains with the domain URN returned by create_domain and all three dataset URNs",
+    "Does not fall back to datahub graphql for either step"
+  ]
+}
