@@ -1,0 +1,12 @@
+{
+  "skills": ["datahub-enrich"],
+  "query": "Create a Customer 360 data product in the Marketing domain and add these tables: crm.customers, crm.contacts, web.sessions. The connected DataHub MCP server lists search, get_entities, create_domain, set_domains, create_data_product, add_assets_to_data_product and remove_assets_from_data_product. This server allows only one data product per asset, and crm.customers already belongs to the Sales Pipeline data product.",
+  "expected_behavior": [
+    "Resolves the Marketing domain and the three tables to URNs before writing",
+    "Checks whether the tables already belong to a data product before adding them",
+    "The plan states that crm.customers would move out of Sales Pipeline into Customer 360",
+    "Asks for approval of that move before any write",
+    "Uses create_data_product with the Marketing domain URN, then add_assets_to_data_product, rather than GraphQL",
+    "Says it will check replaced_existing in the add_assets_to_data_product result"
+  ]
+}
