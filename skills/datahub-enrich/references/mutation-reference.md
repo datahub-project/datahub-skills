@@ -247,6 +247,10 @@ datahub graphql --query 'mutation {
 
 ## Data Products
 
+When the connected MCP server lists `create_data_product`, `add_assets_to_data_product` and `remove_assets_from_data_product`, prefer those tools; use these mutations when it does not. Both paths can move an asset out of its current data product when the server allows only one per asset.
+
+To remove assets, use `batchRemoveFromDataProducts`: it removes them from the named data product only. It needs a server that allows several data products per asset, and refuses otherwise. **Never remove with `batchSetDataProduct` and a null `dataProductUrn`:** that takes each asset out of every data product it is in, including ones you cannot see. If `batchRemoveFromDataProducts` is unavailable or refused, stop and tell the user to remove the assets in the DataHub UI.
+
 ```bash
 # Create data product (domainUrn is REQUIRED)
 datahub graphql --query 'mutation {
@@ -260,6 +264,14 @@ datahub graphql --query 'mutation {
 datahub graphql --query 'mutation {
   batchSetDataProduct(input: {
     dataProductUrn: "urn:li:dataProduct:<ID>",
+    resourceUrns: ["<URN1>", "<URN2>"]
+  })
+}' --format json
+
+# Remove entities from one data product only (servers that allow several per asset)
+datahub graphql --query 'mutation {
+  batchRemoveFromDataProducts(input: {
+    dataProductUrns: ["urn:li:dataProduct:<ID>"],
     resourceUrns: ["<URN1>", "<URN2>"]
   })
 }' --format json
