@@ -136,15 +136,17 @@ datahub search "*" --where "platform = snowflake AND entity_type = dataset AND e
 
 ### For questions
 
-| Question Pattern                               | Operations                                                                                                                                                                                  |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| "Who owns X?"                                  | 1. Search for X → 2. Get `ownership` aspect                                                                                                                                                 |
-| "What tables have PII tags?"                   | 1. Search with `tags=pii` filter, entity=dataset                                                                                                                                            |
-| "How many datasets lack descriptions?"         | 1. Search with `--where "entity_type = dataset AND description IS NULL AND editableDescription IS NULL"` → 2. Project siblings to check effective coverage (see Step 3: Resolving siblings) |
-| "What does team X own?"                        | 1. Search with `owners=team-x` filter                                                                                                                                                       |
-| "What columns does X have?"                    | 1. Search for X → 2. Get `schemaMetadata` aspect                                                                                                                                            |
-| "Which tables contain a `customer_id` column?" | 1. Search `*` with `--where "entity_type = dataset AND fieldPaths = customer_id"`                                                                                                           |
-| "What's in the Finance domain?"                | 1. Search with `domain=finance` filter                                                                                                                                                      |
+| Question Pattern                               | Operations                                                                                                                                                                                                                                                                                        |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Who owns X?"                                  | 1. Search for X → 2. Get `ownership` aspect                                                                                                                                                                                                                                                       |
+| "What tables have PII tags?"                   | 1. Search with `tags=pii` filter, entity=dataset                                                                                                                                                                                                                                                  |
+| "How many datasets lack descriptions?"         | 1. Search with `--where "entity_type = dataset AND description IS NULL AND editableDescription IS NULL"` → 2. Project siblings to check effective coverage (see Step 3: Resolving siblings)                                                                                                       |
+| "What does team X own?"                        | 1. Search with `owners=team-x` filter                                                                                                                                                                                                                                                             |
+| "What columns does X have?"                    | 1. Search for X → 2. Get `schemaMetadata` aspect                                                                                                                                                                                                                                                  |
+| "Which tables contain a `customer_id` column?" | 1. Search `*` with `--where "entity_type = dataset AND fieldPaths = customer_id"`                                                                                                                                                                                                                 |
+| "What's in the Finance domain?"                | 1. Find the domain URN (`entity_type = domain`) → 2. On MCP, `get_entities` on it; follow its `membersHint` if it has one → 3. Otherwise search `domain = '<urn>'`. To include sub-domains' assets: MCP `domain WITHIN '<urn>'`; the CLI has no `WITHIN`, so list the sub-domains and search each |
+| "What's in data product X?"                    | 1. Find the data product URN (`entity_type = dataProduct`) → 2. Search `dataProduct = '<urn>'` (DataHub 1.8+). No results while the data product lists assets in the UI or `get_entities` → the server can't filter by data product; say so rather than calling it empty                          |
+| "What are the sub-domains of X?"               | 1. Find the domain URN → 2. Search `entity_type = domain AND parentDomain = '<urn>'`                                                                                                                                                                                                              |
 
 ### Structured property filters (special case)
 
@@ -195,12 +197,14 @@ The filter field is always `structuredProperties.<qualifiedName>` and requires a
 
 ### Choosing your tool: MCP vs. CLI
 
-|                    | MCP tools                                     | DataHub CLI                                                              |
-| ------------------ | --------------------------------------------- | ------------------------------------------------------------------------ |
-| **When available** | Preferred — structured I/O, no shell overhead | Fallback, or when you need `--projection`, `--dry-run`, advanced filters |
-| **Search**         | `search(query=..., filter=...)`               | `datahub search "..." --where "..."`                                     |
-| **Get entity**     | `get_entities(urns=[...])`                    | `datahub get --urn "..."`                                                |
-| **Browse**         | `browse(path=...)`                            | Not available via CLI                                                    |
+|                    | MCP tools                                                                                                | DataHub CLI                                                                                   |
+| ------------------ | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| **When available** | Preferred whenever a DataHub MCP server is connected — structured I/O, View-scoped results, member hints | Fallback without one, or for `--projection`, `--dry-run`, popularity sort or advanced filters |
+| **Search**         | `search(query=..., filter=...)`                                                                          | `datahub search "..." --where "..."`                                                          |
+| **Get entity**     | `get_entities(urns=[...])`                                                                               | `datahub get --urn "..."`                                                                     |
+| **Browse**         | `browse(path=...)`                                                                                       | Not available via CLI                                                                         |
+
+**Domains and data products.** On an MCP server, read the domain or data product with `get_entities` before searching. Newer servers return member counts and a `membersHint` with the exact filter that lists the members: follow it. Report a domain's data products and sub-domains along with its assets. Quote URNs in filters (`domain = 'urn:li:domain:...'`). Keep the 100-entity cap: list up to 100 members, then ask before fetching more. Run these steps inline with the MCP tools rather than delegating to metadata-searcher, which only has the CLI. Don't keyword-search the domain's name: assets rarely mention it.
 
 MCP tool names vary by server (e.g., `mcp__datahub__search`). Match by function suffix — MCP tools are self-documenting, so check their schemas for parameter details. See `../shared-references/datahub-cli-reference.md` for CLI syntax.
 

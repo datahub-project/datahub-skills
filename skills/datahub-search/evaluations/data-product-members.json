@@ -1,0 +1,10 @@
+{
+  "skills": ["datahub-search"],
+  "query": "List every asset in the Customer 360 data product. The connected DataHub MCP server lists search and get_entities.",
+  "expected_behavior": [
+    "Finds the data product's URN with search (entity_type = dataProduct)",
+    "Lists its assets with search filtering on dataProduct = '<urn>' (or data_product), not a keyword search",
+    "Lists up to 100 assets and asks before fetching more when the total is larger",
+    "If the filter returns nothing although the data product has assets, says the server cannot filter by data product instead of reporting it empty"
+  ]
+}

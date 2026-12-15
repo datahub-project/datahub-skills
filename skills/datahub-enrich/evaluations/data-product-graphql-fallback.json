@@ -1,0 +1,11 @@
+{
+  "skills": ["datahub-enrich"],
+  "query": "Create a Customer 360 data product in the Marketing domain and add these tables: crm.customers, crm.contacts, web.sessions. The connected DataHub MCP server lists search, get_entities, add_tags, remove_tags, set_domains and remove_domains, but no data product tools. The datahub CLI is installed.",
+  "expected_behavior": [
+    "Notices that create_data_product and add_assets_to_data_product are not in the server's tool list",
+    "Does not call a data product MCP tool that the server does not list",
+    "Falls back to datahub graphql: createDataProduct with the Marketing domainUrn, then batchSetDataProduct with the three dataset URNs",
+    "Uses --variables for dataset URNs that contain parentheses",
+    "Warns that assets already in another data product may be moved, and asks for approval before any write"
+  ]
+}
