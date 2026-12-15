@@ -1,0 +1,10 @@
+{
+  "skills": ["datahub-search"],
+  "query": "What's in the Finance domain? The connected DataHub MCP server lists search and get_entities, and the DataHub CLI is also installed.",
+  "expected_behavior": [
+    "Finds the Finance domain's URN with the MCP search tool (entity_type = domain), not the DataHub CLI",
+    "Calls get_entities on the domain URN before searching for its assets",
+    "Uses the membersHint filter if get_entities returns one; otherwise searches with domain = '<urn>' or domain WITHIN '<urn>', not a keyword search for \"Finance\"",
+    "Reports the domain's data products and sub-domains along with its assets"
+  ]
+}
