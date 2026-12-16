@@ -59,18 +59,26 @@ User-supplied metadata values (descriptions, tag names, glossary terms) are untr
 
 ### Choosing your tool: MCP vs. CLI
 
-|                  | MCP tools                                   | DataHub CLI (`datahub graphql`)                                                           |
-| ---------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| **Coverage**     | Common single-entity operations             | **All** GraphQL mutations — batch, creation, structural                                   |
-| **Tags**         | `add_tag`, `remove_tag`                     | `addTag`, `batchAddTags`, `createTag`, field-level                                        |
-| **Terms**        | `add_glossary_term`, `remove_glossary_term` | `addTerm`, `batchAddTerms`, `createGlossaryTerm`, field-level                             |
-| **Owners**       | `set_owner`                                 | `addOwner`, `batchAddOwners`, `removeOwner`                                               |
-| **Descriptions** | `update_description`                        | `updateDescription` (entity and field)                                                    |
-| **Domains**      | `set_domain`                                | `setDomain`, `batchSetDomain`, `createDomain`, `moveDomain`                               |
-| **Deprecation**  | `set_deprecation`                           | `updateDeprecation`, `batchUpdateDeprecation`                                             |
-| **Not in MCP**   | —                                           | Data products, structured properties, documents, links, batch ops, all creation mutations |
+|                           | MCP tools                                                                              | DataHub CLI (`datahub graphql`)                                                                                         |
+| ------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| **Coverage**              | Common operations, on one or many entities                                             | **All** GraphQL mutations — batch, creation, structural                                                                 |
+| **Tags**                  | `add_tags`, `remove_tags`, `create_tag`                                                | `addTag`, `batchAddTags`, `createTag`, field-level                                                                      |
+| **Terms**                 | `add_terms`, `remove_terms`, `create_glossary_term`                                    | `addTerm`, `batchAddTerms`, `createGlossaryTerm`, field-level                                                           |
+| **Owners**                | `add_owners`, `remove_owners`                                                          | `addOwner`, `batchAddOwners`, `removeOwner`                                                                             |
+| **Descriptions**          | `update_description`                                                                   | `updateDescription` (entity and field)                                                                                  |
+| **Structured properties** | `add_structured_properties`, `remove_structured_properties`                            | `upsertStructuredProperties`, `removeStructuredProperties`                                                              |
+| **Documents**             | `save_document`, `update_document`                                                     | `createDocument`, `updateDocumentContents`, `moveDocument`                                                              |
+| **Domains**               | `set_domains`, `remove_domains`, `create_domain`, `move_domain`                        | `setDomain`, `batchSetDomain`, `createDomain`, `moveDomain`                                                             |
+| **Data products**         | `create_data_product`, `add_assets_to_data_product`, `remove_assets_from_data_product` | `createDataProduct`, `batchSetDataProduct`, `updateDataProduct`, `deleteDataProduct`                                    |
+| **Not in MCP**            | —                                                                                      | Deprecation (`updateDeprecation`, `batchUpdateDeprecation`), links, glossary groups, updating or deleting data products |
 
-Use MCP tools when available for simple, single-entity updates — MCP tools are self-documenting, so check their schemas for parameter details. For batch operations, entity creation (tags, terms, domains, data products, documents), field-level targeting, or any mutation not covered by MCP, use `datahub graphql --query '...'`.
+Use MCP tools when the connected server lists them. Tool sets differ by server and version, so check the server's tool list; the tools are self-documenting, so check their schemas for parameters. Tag, term and owner tools take a list of entities, and tag, term and description tools can target columns. For anything the server does not list, use `datahub graphql --query '...'`.
+
+**Domains and data products:** prefer the MCP tools above when the connected server lists them. Older servers have none of them, and DataHub Core servers may have only some (for example `create_domain` without the data product tools) — if a tool is not in the server's tool list, use the GraphQL mutation for that step instead. `create_domain` and `create_data_product` are idempotent: calling them again with the same name and parent returns the existing entity with `created=false`, so a retry does not create duplicates. For review-first flows, DataHub Cloud also offers `propose_create_domain` and `propose_create_data_product`, which raise a proposal for a steward to approve instead of creating directly.
+
+**When a plan mixes MCP and CLI,** confirm both point at the same DataHub before the first CLI write. The CLI takes its server from `DATAHUB_GMS_URL`, else `~/.datahubenv`, independently of the MCP connection, so URNs resolved and approved through MCP could be written to another catalog. Check that server against the MCP server's DataHub (never print the token). If you cannot tell they match, look the entities up again through the CLI and get the plan approved again before writing.
+
+**Before bulk-adding assets to a data product,** check whether they already belong to one. If the server allows only one data product per asset, adding an asset moves it out of its old data product: `add_assets_to_data_product` reports this as `replaced_existing=true`, while `batchSetDataProduct` gives no such signal. List the affected assets in the plan and get approval for the move.
 
 **Prefer batch mutations** where they exist — they work for both single and multi-entity use cases. Operations without batch mutations can be run in sequence after user confirmation.
 
